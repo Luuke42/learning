@@ -93,25 +93,27 @@ export function mountUhrzeitGame(container, { initialMode = 'read', onBack, onSt
           </div>
         </div>
 
-        <div class="canvas-wrap" id="owlCanvasWrap">
-          <canvas id="owlCanvas"></canvas>
-        </div>
-
-        <div class="clock-footer">
-          <div class="clock-choices" id="owlChoices">
-            <button type="button" class="clock-choice-btn" data-choice-idx="0"></button>
-            <button type="button" class="clock-choice-btn" data-choice-idx="1"></button>
-            <button type="button" class="clock-choice-btn" data-choice-idx="2"></button>
+        <div class="owl-body">
+          <div class="canvas-wrap" id="owlCanvasWrap">
+            <canvas id="owlCanvas"></canvas>
           </div>
 
-          <div class="clock-set-controls" id="owlSetControls" hidden>
-            <div class="clock-nudge-row">
-              <button type="button" class="clock-nudge-btn clock-nudge-btn--hour" id="owlHourMinusBtn">− 1 Std</button>
-              <button type="button" class="clock-nudge-btn clock-nudge-btn--hour" id="owlHourPlusBtn">+ 1 Std</button>
-              <button type="button" class="clock-nudge-btn clock-nudge-btn--min" id="owlMinMinusBtn">− Min</button>
-              <button type="button" class="clock-nudge-btn clock-nudge-btn--min" id="owlMinPlusBtn">+ Min</button>
+          <div class="clock-footer">
+            <div class="clock-choices" id="owlChoices">
+              <button type="button" class="clock-choice-btn" data-choice-idx="0"></button>
+              <button type="button" class="clock-choice-btn" data-choice-idx="1"></button>
+              <button type="button" class="clock-choice-btn" data-choice-idx="2"></button>
             </div>
-            <button type="button" class="clock-check-btn" id="owlCheckBtn">Prüfen! ✓</button>
+
+            <div class="clock-set-controls" id="owlSetControls" hidden>
+              <div class="clock-nudge-row">
+                <button type="button" class="clock-nudge-btn clock-nudge-btn--hour" id="owlHourMinusBtn">− 1 Std</button>
+                <button type="button" class="clock-nudge-btn clock-nudge-btn--hour" id="owlHourPlusBtn">+ 1 Std</button>
+                <button type="button" class="clock-nudge-btn clock-nudge-btn--min" id="owlMinMinusBtn">− Min</button>
+                <button type="button" class="clock-nudge-btn clock-nudge-btn--min" id="owlMinPlusBtn">+ Min</button>
+              </div>
+              <button type="button" class="clock-check-btn" id="owlCheckBtn">Prüfen! ✓</button>
+            </div>
           </div>
         </div>
 
@@ -617,7 +619,7 @@ export function mountUhrzeitGame(container, { initialMode = 'read', onBack, onSt
     const dy = ev.clientY - rect.top - layout.cy;
     const dist = Math.hypot(dx, dy);
 
-    if (dist <= layout.radius * 1.28) {
+    if (dist <= layout.radius * 1.35) {
       draggingHand = level === 'full' || dist < layout.radius * 0.56 ? 'hour' : 'minute';
       dragPointerId = ev.pointerId;
       try {
@@ -633,6 +635,14 @@ export function mountUhrzeitGame(container, { initialMode = 'read', onBack, onSt
     if (!draggingHand || ev.pointerId !== dragPointerId) return;
     updateHandFromPointer(ev.clientX, ev.clientY);
   });
+
+  canvas.addEventListener(
+    'touchmove',
+    (ev) => {
+      if (draggingHand) ev.preventDefault();
+    },
+    { passive: false }
+  );
 
   function stopDrag(ev) {
     if (ev.pointerId === dragPointerId) {

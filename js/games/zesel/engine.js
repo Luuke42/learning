@@ -564,6 +564,13 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
     pointer.active = false;
     pointer.id = null;
   });
+  canvas.addEventListener(
+    'touchmove',
+    (ev) => {
+      if (running) ev.preventDefault();
+    },
+    { passive: false }
+  );
 
   function handleKeyDown(ev) {
     if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') {
@@ -595,6 +602,7 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
   function resizeCanvas() {
     const rect = canvasWrap.getBoundingClientRect();
     if (rect.width < 10 || rect.height < 10) return;
+    const prevViewW = viewW;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     viewW = rect.width;
     viewH = rect.height;
@@ -603,7 +611,7 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const layout = computeRoadLayout(viewW, viewH);
-    if (!carInitialized) {
+    if (!carInitialized || Math.abs(viewW - prevViewW) > 20) {
       carX = layout.laneCenters[targetLane];
       carInitialized = true;
     }

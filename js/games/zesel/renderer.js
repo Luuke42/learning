@@ -1,8 +1,8 @@
 const INK = '#4a3228';
 
 export function computeRoadLayout(w, h) {
-  const skyHeight = Math.round(Math.min(Math.max(h * 0.13, 52), 76));
-  const roadWidth = Math.min(w * 0.85, 404);
+  const skyHeight = Math.round(Math.min(Math.max(h * 0.12, 34), 84));
+  const roadWidth = Math.min(w * 0.86, 560);
   const roadLeft = (w - roadWidth) * 0.5;
   const roadRight = roadLeft + roadWidth;
   const laneWidth = roadWidth / 3;
@@ -11,8 +11,8 @@ export function computeRoadLayout(w, h) {
     roadLeft + laneWidth * 1.5,
     roadLeft + laneWidth * 2.5
   ];
-  const carScale = Math.max(0.7, Math.min(w / 410, h / 620, 1.08));
-  const carY = Math.max(skyHeight + 74 * carScale, Math.round(h * 0.29));
+  const carScale = Math.max(0.56, Math.min(w / 400, h / 560, 1.32));
+  const carY = Math.max(skyHeight + 62 * carScale, Math.round(h * 0.28));
 
   return {
     w,
@@ -673,8 +673,11 @@ export function drawZeselCar(ctx, x, y, scale = 1, state = {}) {
 }
 
 export function drawAnswerWave(ctx, layout, wave, time) {
-  const cardW = Math.min(layout.laneWidth - 10, 114);
-  const cardH = wave.mode === 'words' ? 88 : 80;
+  const cardW = Math.min(layout.laneWidth - 12, 162);
+  const cardH =
+    wave.mode === 'words'
+      ? Math.max(66, Math.min(108, layout.h * 0.165))
+      : Math.max(60, Math.min(98, layout.h * 0.15));
   const alpha = wave.alpha !== undefined ? wave.alpha : 1;
 
   ctx.save();
@@ -750,12 +753,13 @@ export function drawAnswerWave(ctx, layout, wave, time) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (wave.mode === 'words') {
-      const emojiSize = Math.round(Math.min(48, cardW * 0.48));
+      const emojiSize = Math.round(Math.min(62, cardW * 0.48, cardH * 0.62));
       ctx.font = `${emojiSize}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
       ctx.fillText(value, 0, 5);
     } else {
       const len = String(value).length;
-      const fontSize = len >= 3 ? 28 : 36;
+      const baseSize = len >= 3 ? 34 : 44;
+      const fontSize = Math.round(Math.min(baseSize, cardW * 0.34, cardH * 0.52));
       ctx.fillStyle = INK;
       ctx.font = `700 ${fontSize}px 'Fredoka', 'Nunito', 'Segoe UI Rounded', sans-serif`;
       ctx.fillText(value, 0, 5);

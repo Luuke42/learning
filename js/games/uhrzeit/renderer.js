@@ -1,22 +1,23 @@
 const INK = '#4a3228';
 
 export function computeClockLayout(w, h) {
-  if (w >= 380 && h < 340) {
-    const radius = Math.max(66, Math.min(w * 0.31, h * 0.43, 138));
-    const cx = Math.round(w * 0.6);
+  if (w / Math.max(1, h) >= 1.2) {
+    const owlScale = Math.max(0.55, Math.min(w / 460, h / 310, 1.15));
+    const owlX = Math.max(46, Math.round(w * 0.16));
+    const owlY = Math.round(h * 0.48);
+    const cx = Math.round(w * 0.61);
     const cy = Math.round(h * 0.52);
-    const owlScale = Math.max(0.58, Math.min(w / 460, h / 320, 0.92));
-    const owlX = Math.max(48, Math.round(w * 0.17));
-    const owlY = Math.round(h * 0.46);
+    const maxRLeft = cx - (owlX + 46 * owlScale);
+    const radius = Math.max(60, Math.min(w - cx - 16, maxRLeft, h * 0.44, 195));
     return { w, h, cx, cy, radius, owlX, owlY, owlScale };
   }
 
-  const radius = Math.max(72, Math.min(w * 0.36, h * 0.35, 142));
-  const cx = Math.round(w * 0.54);
-  const cy = Math.round(Math.max(radius + 26, h * 0.57));
-  const owlScale = Math.max(0.62, Math.min(w / 430, h / 420, 0.96));
-  const owlX = Math.max(52, Math.round(cx - radius * 0.9));
-  const owlY = Math.max(54, Math.round(cy - radius * 0.86));
+  const owlScale = Math.max(0.58, Math.min(w / 430, h / 430, 1.15));
+  const radius = Math.max(66, Math.min(w * 0.38, h * 0.35, 192));
+  const cx = Math.round(w * 0.52);
+  const cy = Math.round(Math.min(h - radius - 14, Math.max(radius + 68 * owlScale, h * 0.58)));
+  const owlX = Math.max(48, Math.round(cx - radius * 0.96));
+  const owlY = Math.max(46, Math.round(cy - radius * 0.88));
 
   return { w, h, cx, cy, radius, owlX, owlY, owlScale };
 }
@@ -417,6 +418,8 @@ export function drawClock(ctx, cx, cy, radius, state = {}) {
   const hourAngle = (((hour % 12) + minute / 60) / 12) * Math.PI * 2 - Math.PI / 2;
   const minAngle = (minute / 60) * Math.PI * 2 - Math.PI / 2;
 
+  const knobR = Math.max(8, radius * 0.075);
+
   // Hour hand (short, warm red)
   const hourLen = faceR * 0.49;
   ctx.save();
@@ -440,7 +443,7 @@ export function drawClock(ctx, cx, cy, radius, state = {}) {
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(hourLen * 0.85, 0, 9, 0, Math.PI * 2);
+    ctx.arc(hourLen * 0.85, 0, knobR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
@@ -469,7 +472,7 @@ export function drawClock(ctx, cx, cy, radius, state = {}) {
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(minLen * 0.86, 0, 8.5, 0, Math.PI * 2);
+    ctx.arc(minLen * 0.86, 0, knobR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }

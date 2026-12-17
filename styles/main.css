@@ -53,6 +53,7 @@ body.is-game-active {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   background: linear-gradient(180deg, #b5e3f5 0%, #e6f5ea 52%, #b7df98 100%);
 }
 
@@ -60,6 +61,12 @@ button {
   font-family: inherit;
   color: inherit;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+canvas {
+  -webkit-touch-callout: none;
 }
 
 #app {
@@ -73,7 +80,7 @@ button {
    ========================================================= */
 .home-screen {
   width: 100%;
-  max-width: 920px;
+  max-width: 1120px;
   margin: 0 auto;
   padding:
     max(14px, env(safe-area-inset-top))
@@ -183,19 +190,39 @@ button {
 .app-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
-@media (min-width: 720px) {
+@media (min-width: 640px) and (max-width: 959px) {
   .app-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .app-card {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .app-card__title {
+    font-size: 1.32rem;
+  }
+
+  .app-card__subtitle {
+    font-size: 0.96rem;
+  }
+
+  .mode-chip {
+    min-height: 44px;
+    font-size: 0.9rem;
+    padding: 8px 12px;
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .app-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
   }
 }
 
@@ -212,12 +239,16 @@ button {
   border-radius: var(--radius-card);
   box-shadow: 0 6px 0 var(--shadow-ink);
   text-align: left;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
-.app-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 0 var(--shadow-ink);
+@media (hover: hover) and (pointer: fine) {
+  .app-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 var(--shadow-ink);
+  }
 }
 
 .app-card:active {
@@ -327,7 +358,7 @@ button {
 
 .mode-chip {
   flex: 1 1 auto;
-  min-height: 36px;
+  min-height: 38px;
   padding: 6px 8px;
   border-radius: 14px;
   border: 2px solid var(--ink);
@@ -340,12 +371,27 @@ button {
   justify-content: center;
   gap: 4px;
   box-shadow: 0 3px 0 var(--shadow-ink);
+  touch-action: manipulation;
   transition: transform 0.12s ease, background-color 0.12s ease;
 }
 
-.mode-chip:hover {
-  background: #fff5c8;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .mode-chip:hover {
+    background: #fff5c8;
+    transform: translateY(-1px);
+  }
+}
+
+@media (max-width: 390px) {
+  .app-card {
+    padding: 11px;
+    gap: 8px;
+  }
+
+  .mode-chip {
+    font-size: 0.74rem;
+    padding: 5px 6px;
+  }
 }
 
 .mode-chip:active {
@@ -377,7 +423,7 @@ button {
 .game-screen {
   position: relative;
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -398,6 +444,22 @@ button {
   }
 }
 
+@media (min-width: 720px) {
+  .game-shell {
+    padding: 16px;
+  }
+
+  .game-screen {
+    max-width: 680px;
+  }
+}
+
+@media (min-width: 720px) and (orientation: landscape) {
+  .game-screen {
+    max-width: 740px;
+  }
+}
+
 .game-hud {
   flex: 0 0 auto;
   display: flex;
@@ -406,9 +468,9 @@ button {
   gap: 8px;
   padding:
     max(10px, env(safe-area-inset-top))
-    12px
+    max(12px, env(safe-area-inset-right))
     6px
-    12px;
+    max(12px, env(safe-area-inset-left));
   background: linear-gradient(180deg, rgba(167, 222, 244, 0.96), rgba(212, 241, 252, 0.9));
   z-index: 4;
 }
@@ -463,7 +525,11 @@ button {
 
 .task-banner-wrap {
   flex: 0 0 auto;
-  padding: 4px 14px 8px;
+  padding:
+    4px
+    max(14px, env(safe-area-inset-right))
+    8px
+    max(14px, env(safe-area-inset-left));
   background: linear-gradient(180deg, rgba(212, 241, 252, 0.9), rgba(226, 246, 253, 0.65));
   z-index: 4;
 }
@@ -563,7 +629,8 @@ button {
   touch-action: none;
 }
 
-#zeselCanvas {
+#zeselCanvas,
+#owlCanvas {
   display: block;
   width: 100%;
   height: 100%;
@@ -617,7 +684,12 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  touch-action: pan-y;
 }
 
 .game-modal--hidden {
@@ -626,17 +698,27 @@ button {
 
 .modal-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   max-height: 92%;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   background: var(--paper-card);
   border: 3px solid var(--ink);
   border-radius: 28px;
-  padding: 18px 18px 20px;
+  padding: 18px 18px 14px;
   box-shadow: 0 10px 0 rgba(74, 50, 40, 0.24);
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .modal-card {
+    max-width: 500px;
+    padding: 22px 24px 18px;
+  }
 }
 
 .modal-header {
@@ -745,10 +827,16 @@ button {
 }
 
 .modal-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--paper-card);
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 2px;
+  padding-top: 8px;
+  padding-bottom: 4px;
+  margin-top: 4px;
 }
 
 .btn-primary {
@@ -792,9 +880,21 @@ button {
   background: #b4e1f5;
 }
 
+.owl-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .clock-footer {
   flex: 0 0 auto;
-  padding: 8px 14px max(12px, env(safe-area-inset-bottom));
+  padding:
+    8px
+    max(14px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
   background: linear-gradient(180deg, rgba(247, 237, 211, 0.85), rgba(247, 237, 211, 0.98));
   border-top: 2.5px solid rgba(74, 50, 40, 0.18);
   z-index: 4;
@@ -921,6 +1021,171 @@ button {
 .clock-check-btn:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow: 0 2px 0 #2e7e3e;
+}
+
+/* =========================================================
+   Responsive Mobile & Tablet Stage Overrides
+   ========================================================= */
+@media (min-width: 720px) and (orientation: portrait) {
+  .hud-btn {
+    min-width: 52px;
+    height: 52px;
+  }
+
+  .hud-pill {
+    height: 48px;
+    padding: 0 15px;
+    font-size: 1.05rem;
+  }
+
+  .task-card {
+    min-height: 74px;
+    padding: 12px 22px;
+  }
+
+  .clock-choice-btn {
+    min-height: 54px;
+    font-size: 1.12rem;
+  }
+
+  .clock-nudge-btn,
+  .clock-check-btn {
+    min-height: 54px;
+  }
+}
+
+@media (min-width: 720px) and (orientation: landscape) {
+  .game-screen--owl {
+    max-width: 980px;
+  }
+
+  .owl-body {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .owl-body .canvas-wrap {
+    flex: 1 1 58%;
+  }
+
+  .owl-body .clock-footer {
+    flex: 0 0 clamp(260px, 38%, 360px);
+    border-top: none;
+    border-left: 2.5px solid rgba(74, 50, 40, 0.18);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 16px max(16px, env(safe-area-inset-right)) 16px 16px;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .game-shell {
+    padding: 0;
+  }
+
+  .game-screen,
+  .game-screen--owl {
+    max-width: 100%;
+    border: none;
+    border-radius: 0;
+  }
+
+  .owl-body {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .owl-body .canvas-wrap {
+    flex: 1 1 58%;
+  }
+
+  .owl-body .clock-footer {
+    flex: 0 0 clamp(240px, 40%, 340px);
+    border-top: none;
+    border-left: 2.5px solid rgba(74, 50, 40, 0.18);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px max(14px, env(safe-area-inset-right)) 10px 12px;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  .clock-nudge-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .game-hud {
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: 4px;
+  }
+
+  .hud-btn {
+    min-width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+
+  .hud-pill {
+    height: 38px;
+    padding: 0 10px;
+    font-size: 0.88rem;
+  }
+
+  .task-banner-wrap {
+    padding-top: 2px;
+    padding-bottom: 4px;
+  }
+
+  .task-card {
+    min-height: 48px;
+    padding: 6px 14px;
+  }
+
+  .task-card__text {
+    font-size: clamp(1.15rem, 3.6vw, 1.5rem);
+  }
+}
+
+@media (max-height: 700px) and (orientation: portrait), (max-width: 390px) and (orientation: portrait) {
+  .hud-btn {
+    min-width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    font-size: 1.05rem;
+  }
+
+  .hud-pill {
+    height: 40px;
+    padding: 0 10px;
+    font-size: 0.9rem;
+  }
+
+  .task-card {
+    min-height: 54px;
+    padding: 8px 14px;
+  }
+
+  .clock-choice-btn {
+    min-height: 44px;
+    padding: 7px 12px;
+    font-size: 0.98rem;
+  }
+
+  .clock-nudge-btn {
+    min-height: 42px;
+    font-size: 0.8rem;
+  }
+
+  .clock-check-btn {
+    min-height: 46px;
+  }
 }
 
 /* =========================================================
