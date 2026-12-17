@@ -3,7 +3,9 @@ import {
   MATH_LEVELS,
   WORD_TIERS,
   generateMathQuestion,
-  generateWordQuestion
+  generateWordQuestion,
+  getWaveDurationSeconds,
+  getProgressiveSpeedMultiplier
 } from './data.js';
 import {
   computeRoadLayout,
@@ -15,12 +17,6 @@ import {
   drawSpeechBubble
 } from './renderer.js';
 
-const SPEED_SECONDS = {
-  slow: 6.2,
-  normal: 4.6,
-  fast: 3.3
-};
-
 const HAPPY_PHRASES = ['Juhu!', 'Super!', 'Klasse!', 'Prima!', 'Toll!'];
 const SAD_PHRASES = ['Ups!', 'Oh nein!', 'Fast!', 'Nächstes Mal!'];
 
@@ -29,6 +25,8 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
   let mathLevel = 'easy';
   let wordTier = 'easy';
   let speed = 'normal';
+  let progressiveStep = 0;
+  let currentDurationSec = getWaveDurationSeconds(speed, 0);
   let autoSpeakWords = false;
 
   let running = false;
@@ -51,6 +49,7 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
 
   let time = 0;
   let scrollOffset = 0;
+  let wheelPhase = 0;
   let blinkTimer = 2.6;
   let blinkActive = 0;
   let dustTimer = 0;
@@ -89,6 +88,7 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
         <div class="task-banner-wrap">
           <div class="task-card" id="zeselTaskCard">
             <span class="task-card__mode-tag" id="zeselModeTag">Rechnen</span>
+            <span class="task-card__speed-tag" id="zeselSpeedTag" hidden>📈 1,0×</span>
             <div class="task-card__text" id="zeselTaskText">Zesel macht sich bereit!</div>
             <button type="button" class="task-card__speak" id="zeselSpeakBtn" aria-label="Wort vorlesen" hidden>🔊</button>
           </div>
@@ -135,10 +135,11 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
 
             <div class="setting-group">
               <span class="setting-label">Fahrtempo</span>
-              <div class="segmented" id="zeselSpeedGroup">
+              <div class="segmented segmented--grid2" id="zeselSpeedGroup">
                 <button type="button" class="seg-btn" data-speed="slow">🐢 Langsam</button>
-                <button type="button" class="seg-btn" data-speed="normal">🚗 Normal</button>
+                <button type="button" class="seg-btn" data-speed="normal">🚗 Mittel</button>
                 <button type="button" class="seg-btn" data-speed="fast">🚀 Schnell</button>
+                <button type="button" class="seg-btn" data-speed="progressive">📈 Steigend</button>
               </div>
             </div>
 
@@ -164,6 +165,7 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
   const streakValEl = container.querySelector('#zeselStreakVal');
   const taskCardEl = container.querySelector('#zeselTaskCard');
   const modeTagEl = container.querySelector('#zeselModeTag');
+  const speedTagEl = container.querySelector('#zeselSpeedTag');
   const taskTextEl = container.querySelector('#zeselTaskText');
   const speakBtn = container.querySelector('#zeselSpeakBtn');
   const canvasWrap = container.querySelector('#zeselCanvasWrap');
@@ -190,6 +192,13 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
     streakValEl.textContent = String(streak);
     modeTagEl.textContent = mode === 'words' ? 'Wörter' : 'Rechnen';
     speakBtn.hidden = mode !== 'words';
+    if (speed === 'progressive') {
+      const mult = getProgressiveSpeedMultiplier(progressiveStep).toFixed(1).replace('.', ',');
+      speedTagEl.textContent = `📈 ${mult}×`;
+      speedTagEl.hidden = false;
+    } else {
+      speedTagEl.hidden = true;
+    }
   }
 
   function syncModalControls() {
@@ -227,6 +236,8 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
   function resetRound() {
     score = 0;
     streak = 0;
+    progressiveStep = 0;
+    currentDurationSec = getWaveDurationSeconds(speed, 0);
     targetLane = 1;
     mood = 'normal';
     moodTimer = 0;
@@ -442,8 +453,13 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
     btn.addEventListener('click', () => {
       SoundFX.unlock();
       SoundFX.playClick();
-      speed = btn.dataset.speed;
+      const nextSpeed = btn.dataset.speed;
+      if (nextSpeed === 'progressive' && speed !== 'progressive') {
+        progressiveStep = 0;
+      }
+      speed = nextSpeed;
       syncModalControls();
+      syncHud();
     });
   });
 
@@ -603,9 +619,12 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
 
     // Road scrolling speed
     const travelDist = Math.max(220, viewH - layout.carY);
-    const waveSpeed = travelDist / (SPEED_SECONDS[speed] || SPEED_SECONDS.normal);
+    const targetDuration = getWaveDurationSeconds(speed, progressiveStep);
+    currentDurationSec += (targetDuration - currentDurationSec) * Math.min(1, dt * 4);
+    const waveSpeed = travelDist / currentDurationSec;
     const roadSpeed = running ? waveSpeed * 1.15 : 54;
     scrollOffset += roadSpeed * dt;
+    wheelPhase += dt * (running ? 16 * (5.8 / currentDurationSec) : 6);
 
     if (running) {
       // Mood & bubble timers
@@ -667,6 +686,9 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
             score += 1;
             streak += 1;
             if (streak > bestStreak) bestStreak = streak;
+            if (speed === 'progressive') {
+              progressiveStep += 1;
+            }
             mood = 'happy';
             moodTimer = 1.35;
             bubbleMood = 'happy';
@@ -742,7 +764,7 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
       tilt: carTilt,
       bounceY,
       blink: blinkActive > 0 ? 1 : 0,
-      wheelPhase: time * (running ? 18 : 6)
+      wheelPhase
     });
 
     if (bubbleTimer > 0 && bubbleText) {

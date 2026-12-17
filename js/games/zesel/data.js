@@ -1,3 +1,26 @@
+export const SPEED_SECONDS = {
+  slow: 6.2,
+  normal: 4.6,
+  fast: 3.3
+};
+
+const PROGRESSIVE_START_SECONDS = 5.8;
+const PROGRESSIVE_MIN_SECONDS = 1.85;
+
+export function getWaveDurationSeconds(speed, progressiveStep = 0) {
+  if (speed === 'progressive') {
+    return Math.max(
+      PROGRESSIVE_MIN_SECONDS,
+      PROGRESSIVE_START_SECONDS * Math.pow(0.935, Math.max(0, progressiveStep))
+    );
+  }
+  return SPEED_SECONDS[speed] || SPEED_SECONDS.normal;
+}
+
+export function getProgressiveSpeedMultiplier(progressiveStep = 0) {
+  return PROGRESSIVE_START_SECONDS / getWaveDurationSeconds('progressive', progressiveStep);
+}
+
 export const MATH_LEVELS = {
   easy: { id: 'easy', label: 'Bis 10' },
   medium: { id: 'medium', label: 'Bis 20' },
