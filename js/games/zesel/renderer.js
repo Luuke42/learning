@@ -697,10 +697,16 @@ export function drawAnswerWave(ctx, layout, wave, time) {
         ribbon = '#84d894';
         scale = 1.07;
       } else if (i === wave.chosenIndex && !wave.isCorrect) {
-        fill = '#fde8e6';
-        border = '#de5b4f';
-        ribbon = '#f5a198';
-        shakeX = Math.sin(time * 38) * 4 * Math.max(0, 1 - wave.resolvedAge * 1.8);
+        if (wave.alwaysHappy) {
+          fill = '#fff8dc';
+          border = '#e6b422';
+          ribbon = '#ffe27a';
+        } else {
+          fill = '#fde8e6';
+          border = '#de5b4f';
+          ribbon = '#f5a198';
+          shakeX = Math.sin(time * 38) * 4 * Math.max(0, 1 - wave.resolvedAge * 1.8);
+        }
       } else if (i === wave.correctIndex && !wave.isCorrect) {
         fill = '#eefbf0';
         border = '#3ea152';

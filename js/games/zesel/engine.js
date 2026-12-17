@@ -17,6 +17,7 @@ import {
   drawSpeechBubble
 } from './renderer.js';
 
+const ALWAYS_HAPPY_KEY = 'lernwelt_zesel_always_happy_v1';
 const HAPPY_PHRASES = ['Juhu!', 'Super!', 'Klasse!', 'Prima!', 'Toll!'];
 const SAD_PHRASES = ['Ups!', 'Oh nein!', 'Fast!', 'Nächstes Mal!'];
 
@@ -28,6 +29,12 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
   let progressiveStep = 0;
   let currentDurationSec = getWaveDurationSeconds(speed, 0);
   let autoSpeakWords = false;
+  let alwaysHappy = false;
+  try {
+    alwaysHappy = localStorage.getItem(ALWAYS_HAPPY_KEY) === '1';
+  } catch {
+    alwaysHappy = false;
+  }
 
   let running = false;
   let hasStartedOnce = false;
@@ -136,11 +143,17 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
             <div class="setting-group">
               <span class="setting-label">Fahrtempo</span>
               <div class="segmented segmented--grid2" id="zeselSpeedGroup">
+                <button type="button" class="seg-btn" data-speed="verySlow">🐌 Sehr langsam</button>
                 <button type="button" class="seg-btn" data-speed="slow">🐢 Langsam</button>
                 <button type="button" class="seg-btn" data-speed="normal">🚗 Mittel</button>
                 <button type="button" class="seg-btn" data-speed="fast">🚀 Schnell</button>
-                <button type="button" class="seg-btn" data-speed="progressive">📈 Steigend</button>
+                <button type="button" class="seg-btn seg-btn--wide" data-speed="progressive">📈 Steigend (wird schneller)</button>
               </div>
+            </div>
+
+            <div class="toggle-row" id="zeselAlwaysHappyRow">
+              <span>😊 Zesel freut sich immer</span>
+              <button type="button" class="toggle-switch" id="zeselAlwaysHappyBtn">Aus</button>
             </div>
 
             <div class="toggle-row" id="zeselSpeakRow" hidden>
@@ -178,6 +191,7 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
   const wordDiffGroup = container.querySelector('#zeselWordDiffGroup');
   const speakRow = container.querySelector('#zeselSpeakRow');
   const autoSpeakBtn = container.querySelector('#zeselAutoSpeakBtn');
+  const alwaysHappyBtn = container.querySelector('#zeselAlwaysHappyBtn');
   const ctx = canvas.getContext('2d');
 
   let viewW = 360;
@@ -218,6 +232,9 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
     mathDiffGroup.hidden = mode !== 'math';
     wordDiffGroup.hidden = mode !== 'words';
     speakRow.hidden = mode !== 'words';
+
+    alwaysHappyBtn.classList.toggle('is-on', alwaysHappy);
+    alwaysHappyBtn.textContent = alwaysHappy ? 'An' : 'Aus';
 
     autoSpeakBtn.classList.toggle('is-on', autoSpeakWords);
     autoSpeakBtn.textContent = autoSpeakWords ? 'An' : 'Aus';
@@ -463,6 +480,18 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
     });
   });
 
+  alwaysHappyBtn.addEventListener('click', () => {
+    SoundFX.unlock();
+    SoundFX.playClick();
+    alwaysHappy = !alwaysHappy;
+    try {
+      localStorage.setItem(ALWAYS_HAPPY_KEY, alwaysHappy ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
+    syncModalControls();
+  });
+
   autoSpeakBtn.addEventListener('click', () => {
     SoundFX.unlock();
     SoundFX.playClick();
@@ -681,6 +710,7 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
           currentWave.resolved = true;
           currentWave.chosenIndex = targetLane;
           currentWave.isCorrect = targetLane === currentWave.correctIndex;
+          currentWave.alwaysHappy = alwaysHappy;
 
           if (currentWave.isCorrect) {
             score += 1;
@@ -700,6 +730,15 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
             if (onStarsUpdated) {
               onStarsUpdated({ deltaStars: 1, score, mode, streak, bestStreak, solvedDelta: 1 });
             }
+          } else if (alwaysHappy) {
+            streak = 0;
+            mood = 'happy';
+            moodTimer = 1.35;
+            bubbleMood = 'happy';
+            bubbleText = HAPPY_PHRASES[Math.floor(Math.random() * HAPPY_PHRASES.length)];
+            bubbleTimer = 1.35;
+            SoundFX.playCorrect(1);
+            spawnCelebration(carX, layout.carY - 14);
           } else {
             streak = 0;
             mood = 'sad';

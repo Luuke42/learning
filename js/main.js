@@ -2,6 +2,8 @@ import { APPS } from './apps.js';
 import { SoundFX } from './audio.js';
 import { drawZeselCar } from './games/zesel/renderer.js';
 import { mountZeselGame } from './games/zesel/engine.js';
+import { drawOwlPreview } from './games/uhrzeit/renderer.js';
+import { mountUhrzeitGame } from './games/uhrzeit/engine.js';
 
 const PROGRESS_KEY = 'lernwelt_progress_v1';
 
@@ -10,7 +12,10 @@ const DEFAULT_PROGRESS = {
   zeselBestRun: 0,
   zeselBestStreak: 0,
   zeselMathSolved: 0,
-  zeselWordsSolved: 0
+  zeselWordsSolved: 0,
+  uhrzeitBestRun: 0,
+  uhrzeitBestStreak: 0,
+  uhrzeitSolved: 0
 };
 
 function loadProgress() {
@@ -64,16 +69,26 @@ function navigate(hash) {
   }
 }
 
+function getAppStatsText(item, progress) {
+  if (item.id === 'uhrzeit') {
+    return progress.uhrzeitBestRun > 0
+      ? `⭐ Rekord: ${progress.uhrzeitBestRun} • Serie: ${progress.uhrzeitBestStreak}`
+      : 'Tippe zum Üben!';
+  }
+  return progress.zeselBestRun > 0
+    ? `⭐ Rekord: ${progress.zeselBestRun} • Serie: ${progress.zeselBestStreak}`
+    : 'Tippe zum Losfahren!';
+}
+
 function renderHome() {
   document.body.classList.remove('is-game-active');
   const progress = loadProgress();
 
   const cardsHtml = APPS.map((item) => {
     if (item.playable) {
-      const statsText =
-        progress.zeselBestRun > 0
-          ? `⭐ Rekord: ${progress.zeselBestRun} • Serie: ${progress.zeselBestStreak}`
-          : 'Tippe zum Losfahren!';
+      const statsText = getAppStatsText(item, progress);
+      const previewClass =
+        item.previewKind === 'owl' ? 'app-card__preview app-card__preview--owl' : 'app-card__preview';
       const modeButtons = (item.modes || [])
         .map(
           (m) =>
@@ -84,8 +99,8 @@ function renderHome() {
       return `
         <article class="app-card app-card--playable" data-app-route="${item.route}" tabindex="0" role="button" aria-label="${item.title} öffnen">
           <span class="app-card__badge app-card__badge--live">Spielen!</span>
-          <div class="app-card__preview">
-            <canvas class="app-card__canvas" id="zeselPreviewCanvas"></canvas>
+          <div class="${previewClass}">
+            <canvas class="app-card__canvas" data-preview="${item.id}"></canvas>
           </div>
           <div class="app-card__body">
             <h2 class="app-card__title">${item.title}</h2>
@@ -136,7 +151,7 @@ function renderHome() {
     </main>
   `;
 
-  // Wire playable app card & mode chips
+  // Wire playable app cards & mode chips
   appRoot.querySelectorAll('[data-app-route]').forEach((card) => {
     const route = card.getAttribute('data-app-route');
     card.addEventListener('click', (ev) => {
@@ -165,7 +180,7 @@ function renderHome() {
     const triggerToast = () => {
       SoundFX.unlock();
       SoundFX.playClick();
-      showToast('Dieses Spiel kommt bald! Starte bis dahin Zesels Autofahrt 🚗');
+      showToast('Dieses Spiel kommt bald! Probier solange Zesels Autofahrt oder die Uhrzeit-Eule!');
     };
     card.addEventListener('click', triggerToast);
     card.addEventListener('keydown', (ev) => {
@@ -176,17 +191,34 @@ function renderHome() {
     });
   });
 
-  // Animate Zesel right inside the playable app card
-  const previewCanvas = appRoot.querySelector('#zeselPreviewCanvas');
+  // Animate playable app card previews in one shared animation loop
+  const zeselCanvas = appRoot.querySelector('[data-preview="zesel"]');
+  const owlCanvas = appRoot.querySelector('[data-preview="uhrzeit"]');
   let previewRaf = 0;
-  if (previewCanvas) {
-    const pCtx = previewCanvas.getContext('2d');
+
+  if (zeselCanvas || owlCanvas) {
+    const zCtx = zeselCanvas ? zeselCanvas.getContext('2d') : null;
+    const oCtx = owlCanvas ? owlCanvas.getContext('2d') : null;
     const startMs = performance.now();
     let blinkCountdown = 2.0;
     let blinkDur = 0;
     let lastMs = startMs;
 
-    const renderPreview = (now) => {
+    const sizeCanvas = (canvasEl, ctx) => {
+      const rect = canvasEl.getBoundingClientRect();
+      if (rect.width <= 10 || rect.height <= 10) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
+        canvasEl.width = targetW;
+        canvasEl.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height };
+    };
+
+    const renderPreviews = (now) => {
       const dt = Math.min((now - lastMs) / 1000, 0.05);
       lastMs = now;
       const t = (now - startMs) / 1000;
@@ -200,46 +232,43 @@ function renderHome() {
         blinkDur = Math.max(0, blinkDur - dt);
       }
 
-      const rect = previewCanvas.getBoundingClientRect();
-      if (rect.width > 10 && rect.height > 10) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const targetW = Math.round(rect.width * dpr);
-        const targetH = Math.round(rect.height * dpr);
-        if (previewCanvas.width !== targetW || previewCanvas.height !== targetH) {
-          previewCanvas.width = targetW;
-          previewCanvas.height = targetH;
+      if (zeselCanvas && zCtx) {
+        const dim = sizeCanvas(zeselCanvas, zCtx);
+        if (dim) {
+          const { w, h } = dim;
+          zCtx.clearRect(0, 0, w, h);
+          zCtx.fillStyle = '#efd8a8';
+          zCtx.beginPath();
+          zCtx.moveTo(w * 0.3, h * 0.56);
+          zCtx.lineTo(w * 0.7, h * 0.56);
+          zCtx.lineTo(w * 0.9, h);
+          zCtx.lineTo(w * 0.1, h);
+          zCtx.closePath();
+          zCtx.fill();
+
+          const carScale = Math.min(w / 195, h / 155);
+          drawZeselCar(zCtx, w * 0.5, h * 0.65, carScale, {
+            time: t,
+            mood: Math.sin(t * 0.8) > 0.5 ? 'happy' : 'normal',
+            tilt: Math.sin(t * 2.1) * 0.18,
+            bounceY: Math.sin(t * 6.5) * 1.8,
+            blink: blinkDur > 0 ? 1 : 0,
+            wheelPhase: t * 10
+          });
         }
-        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const w = rect.width;
-        const h = rect.height;
-
-        pCtx.clearRect(0, 0, w, h);
-
-        // Mini road wedge & flowers
-        pCtx.fillStyle = '#efd8a8';
-        pCtx.beginPath();
-        pCtx.moveTo(w * 0.3, h * 0.56);
-        pCtx.lineTo(w * 0.7, h * 0.56);
-        pCtx.lineTo(w * 0.9, h);
-        pCtx.lineTo(w * 0.1, h);
-        pCtx.closePath();
-        pCtx.fill();
-
-        const carScale = Math.min(w / 195, h / 155);
-        drawZeselCar(pCtx, w * 0.5, h * 0.65, carScale, {
-          time: t,
-          mood: Math.sin(t * 0.8) > 0.5 ? 'happy' : 'normal',
-          tilt: Math.sin(t * 2.1) * 0.18,
-          bounceY: Math.sin(t * 6.5) * 1.8,
-          blink: blinkDur > 0 ? 1 : 0,
-          wheelPhase: t * 10
-        });
       }
 
-      previewRaf = requestAnimationFrame(renderPreview);
+      if (owlCanvas && oCtx) {
+        const dim = sizeCanvas(owlCanvas, oCtx);
+        if (dim) {
+          drawOwlPreview(oCtx, dim.w, dim.h, t, blinkDur > 0 ? 1 : 0);
+        }
+      }
+
+      previewRaf = requestAnimationFrame(renderPreviews);
     };
 
-    previewRaf = requestAnimationFrame(renderPreview);
+    previewRaf = requestAnimationFrame(renderPreviews);
   }
 
   return () => {
@@ -268,6 +297,26 @@ function renderRoute() {
         if (solvedDelta > 0) {
           if (mode === 'words') progress.zeselWordsSolved += solvedDelta;
           else progress.zeselMathSolved += solvedDelta;
+        }
+        saveProgress(progress);
+      }
+    });
+    return;
+  }
+
+  if (path === '/uhrzeit') {
+    document.body.classList.add('is-game-active');
+    const initialMode = params.get('mode') === 'set' ? 'set' : 'read';
+    activeCleanup = mountUhrzeitGame(appRoot, {
+      initialMode,
+      onBack: () => navigate('#/'),
+      onStarsUpdated: ({ deltaStars = 0, score = 0, bestStreak = 0, solvedDelta = 0 }) => {
+        const progress = loadProgress();
+        progress.totalStars += deltaStars;
+        if (score > progress.uhrzeitBestRun) progress.uhrzeitBestRun = score;
+        if (bestStreak > progress.uhrzeitBestStreak) progress.uhrzeitBestStreak = bestStreak;
+        if (solvedDelta > 0) {
+          progress.uhrzeitSolved += solvedDelta;
         }
         saveProgress(progress);
       }

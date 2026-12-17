@@ -1,4 +1,5 @@
 export const SPEED_SECONDS = {
+  verySlow: 9.5,
   slow: 6.2,
   normal: 4.6,
   fast: 3.3

@@ -5,6 +5,7 @@ export const APPS = [
     subtitle: 'Rechnen & Wörter lernen',
     playable: true,
     route: '#/zesel',
+    previewKind: 'zesel',
     accent: '#e8533f',
     modes: [
       { id: 'math', label: '➕ Rechnen' },
@@ -12,18 +13,23 @@ export const APPS = [
     ]
   },
   {
+    id: 'uhrzeit',
+    title: 'Uhrzeit-Eule',
+    subtitle: 'Die Uhr ablesen & stellen',
+    playable: true,
+    route: '#/uhrzeit',
+    previewKind: 'owl',
+    accent: '#a87046',
+    modes: [
+      { id: 'read', label: '🕐 Ablesen' },
+      { id: 'set', label: '✋ Stellen' }
+    ]
+  },
+  {
     id: 'buchstaben',
     title: 'Buchstaben-Wiese',
     subtitle: 'ABC entdecken',
     emoji: '🔤',
-    playable: false,
-    comingSoon: true
-  },
-  {
-    id: 'uhrzeit',
-    title: 'Uhrzeit-Eule',
-    subtitle: 'Die Uhr lesen',
-    emoji: '🦉',
     playable: false,
     comingSoon: true
   },

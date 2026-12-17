@@ -273,6 +273,10 @@ button {
   background: linear-gradient(180deg, #aee1f5 0%, #dcf3fb 56%, #9ad176 57%, #83bf5e 100%);
 }
 
+.app-card__preview--owl {
+  background: linear-gradient(180deg, #9dd7f0 0%, #dcf1fb 64%, #95ce72 65%, #7dba5a 100%);
+}
+
 .app-card__preview--soon {
   background: linear-gradient(180deg, #f3e9fb 0%, #fde9ef 100%);
   font-size: clamp(2.4rem, 8vw, 3.2rem);
@@ -708,6 +712,10 @@ button {
   background: var(--yellow);
 }
 
+.seg-btn--wide {
+  grid-column: 1 / -1;
+}
+
 .toggle-row {
   display: flex;
   align-items: center;
@@ -775,6 +783,144 @@ button {
   font-family: var(--font-display);
   font-size: 0.96rem;
   font-weight: 700;
+}
+
+/* =========================================================
+   Uhrzeit-Eule Game Stage & Footer
+   ========================================================= */
+.game-screen--owl {
+  background: #b4e1f5;
+}
+
+.clock-footer {
+  flex: 0 0 auto;
+  padding: 8px 14px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(247, 237, 211, 0.85), rgba(247, 237, 211, 0.98));
+  border-top: 2.5px solid rgba(74, 50, 40, 0.18);
+  z-index: 4;
+}
+
+.clock-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clock-choices[hidden] {
+  display: none;
+}
+
+.clock-choice-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 16px;
+  border-radius: 18px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper-card);
+  box-shadow: 0 3px 0 var(--shadow-ink);
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.clock-choice-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-ink);
+}
+
+.clock-choice-btn.is-correct {
+  background: #e5f8e8;
+  border-color: #3ea152;
+}
+
+.clock-choice-btn.is-wrong {
+  background: #fde8e6;
+  border-color: #de5b4f;
+}
+
+.clock-choice-btn.is-gentle {
+  background: #fff8dc;
+  border-color: #e6b422;
+}
+
+.clock-choice-btn__digital {
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #f2ebdb;
+  border: 2px solid rgba(74, 50, 40, 0.25);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.clock-set-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clock-set-controls[hidden] {
+  display: none;
+}
+
+.clock-nudge-row {
+  display: flex;
+  gap: 6px;
+}
+
+.clock-nudge-btn {
+  flex: 1 1 0;
+  min-height: 46px;
+  padding: 6px 6px;
+  border-radius: 15px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 var(--shadow-ink);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.clock-nudge-btn[hidden] {
+  display: none;
+}
+
+.clock-nudge-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-ink);
+}
+
+.clock-nudge-btn--hour {
+  background: #ffe8e3;
+}
+
+.clock-nudge-btn--min {
+  background: #e3f2ff;
+}
+
+.clock-check-btn {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #6ccf7d 0%, #48ae5c 100%);
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(46, 102, 56, 0.45);
+  box-shadow: 0 4px 0 #2e7e3e;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.clock-check-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #2e7e3e;
 }
 
 /* =========================================================
