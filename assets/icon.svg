@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Zesels Autofahrt App-Symbol">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9ad8f0" />
+      <stop offset="68%" stop-color="#dcf2fa" />
+      <stop offset="100%" stop-color="#fdf6e7" />
+    </linearGradient>
+    <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f57560" />
+      <stop offset="55%" stop-color="#e8533f" />
+      <stop offset="100%" stop-color="#c93d2b" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Storybook Tile Background -->
+  <rect width="512" height="512" rx="108" fill="url(#sky)" />
+
+  <!-- Soft Watercolor Hills & Sandy Road -->
+  <path d="M0 325 Q125 275 260 315 T512 300 L512 512 L0 512 Z" fill="#92cc70" />
+  <path d="M72 512 L155 315 L357 315 L440 512 Z" fill="#efd8a8" />
+
+  <!-- Puffy Cloud -->
+  <g fill="#ffffff" opacity="0.88">
+    <circle cx="115" cy="96" r="34" />
+    <circle cx="152" cy="86" r="40" />
+    <circle cx="192" cy="98" r="30" />
+    <rect x="108" y="94" width="90" height="32" rx="16" />
+  </g>
+
+  <!-- Sun -->
+  <circle cx="408" cy="102" r="44" fill="#ffe175" stroke="#4a3228" stroke-width="6" />
+
+  <!-- Car Ground Shadow -->
+  <ellipse cx="256" cy="434" rx="158" ry="26" fill="#4a3228" opacity="0.2" />
+
+  <!-- Tires -->
+  <rect x="118" y="360" width="54" height="72" rx="22" fill="#3e3836" stroke="#4a3228" stroke-width="7" />
+  <rect x="340" y="360" width="54" height="72" rx="22" fill="#3e3836" stroke="#4a3228" stroke-width="7" />
+
+  <!-- Little Flag -->
+  <line x1="210" y1="184" x2="236" y2="92" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round" />
+  <path d="M236 92 Q268 82 288 102 Q264 114 231 116 Z" fill="#fffdf7" stroke="#4a3228" stroke-width="5" stroke-linejoin="round" />
+
+  <!-- Open Windshield Frame -->
+  <path d="M138 292 L168 176 Q175 152 204 150 L316 150 Q345 152 352 176 L378 292" fill="#d9f0fa" fill-opacity="0.55" stroke="#e54f3d" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M138 292 L168 176 Q175 152 204 150 L316 150 Q345 152 352 176 L378 292" fill="none" stroke="#4a3228" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Fluttering Pink Polka-Dot Curtains -->
+  <g>
+    <path d="M168 164 Q122 184 96 226 Q130 232 162 214 Z" fill="#f7a8be" stroke="#4a3228" stroke-width="5" stroke-linejoin="round" />
+    <circle cx="136" cy="198" r="5" fill="#de678c" />
+    <circle cx="152" cy="186" r="4.5" fill="#de678c" />
+    <circle cx="120" cy="216" r="4" fill="#de678c" />
+
+    <path d="M348 164 Q394 184 420 226 Q386 232 354 214 Z" fill="#f7a8be" stroke="#4a3228" stroke-width="5" stroke-linejoin="round" />
+    <circle cx="380" cy="198" r="5" fill="#de678c" />
+    <circle cx="364" cy="186" r="4.5" fill="#de678c" />
+    <circle cx="396" cy="216" r="4" fill="#de678c" />
+  </g>
+
+  <!-- Blue Seat Back -->
+  <rect x="206" y="236" width="108" height="62" rx="28" fill="#4f8bc9" stroke="#4a3228" stroke-width="6" />
+
+  <!-- Zesel Ears with Zebra Stripes -->
+  <g stroke="#4a3228" stroke-width="6" stroke-linejoin="round">
+    <path d="M236 168 Q216 96 232 68 Q252 64 256 156 Z" fill="#ebe7e0" />
+    <path d="M227 104 L249 99 L250 112 L229 117 Z" fill="#2c2625" stroke="none" />
+    <path d="M230 129 L252 124 L253 137 L232 142 Z" fill="#2c2625" stroke="none" />
+    <path d="M227 83 L247 79 L248 90 L228 94 Z" fill="#2c2625" stroke="none" />
+    <path d="M236 168 Q216 96 232 68 Q252 64 256 156 Z" fill="none" />
+
+    <path d="M270 162 Q278 86 298 66 Q316 74 294 166 Z" fill="#ebe7e0" />
+    <path d="M282 100 L306 104 L303 117 L279 113 Z" fill="#2c2625" stroke="none" />
+    <path d="M276 125 L300 130 L297 143 L274 138 Z" fill="#2c2625" stroke="none" />
+    <path d="M289 79 L308 85 L306 96 L286 90 Z" fill="#2c2625" stroke="none" />
+    <path d="M270 162 Q278 86 298 66 Q316 74 294 166 Z" fill="none" />
+  </g>
+
+  <!-- Zesel Hair Tuft -->
+  <path d="M230 174 L220 148 L242 156 L252 132 L266 154 L286 138 L284 164 L300 162 L286 184 Z" fill="#2c2625" stroke="#4a3228" stroke-width="4" stroke-linejoin="round" />
+
+  <!-- Zesel Head & Body -->
+  <ellipse cx="260" cy="268" rx="40" ry="34" fill="#ebe7e0" stroke="#4a3228" stroke-width="6" />
+  <ellipse cx="260" cy="206" rx="44" ry="42" fill="#ebe7e0" stroke="#4a3228" stroke-width="6" />
+
+  <!-- Zesel Eyes -->
+  <ellipse cx="242" cy="198" rx="10" ry="12" fill="#ffffff" stroke="#4a3228" stroke-width="4.5" />
+  <ellipse cx="278" cy="198" rx="10" ry="12" fill="#ffffff" stroke="#4a3228" stroke-width="4.5" />
+  <circle cx="244" cy="199" r="5" fill="#2c2625" />
+  <circle cx="280" cy="199" r="5" fill="#2c2625" />
+  <circle cx="246" cy="196" r="2" fill="#ffffff" />
+  <circle cx="282" cy="196" r="2" fill="#ffffff" />
+
+  <!-- Zesel Snout & Happy Smile -->
+  <ellipse cx="260" cy="226" rx="28" ry="20" fill="#f3c6b9" stroke="#4a3228" stroke-width="5" />
+  <circle cx="249" cy="220" r="3.2" fill="#4a3228" />
+  <circle cx="271" cy="220" r="3.2" fill="#4a3228" />
+  <path d="M244 230 Q260 245 276 230" fill="none" stroke="#4a3228" stroke-width="5" stroke-linecap="round" />
+
+  <!-- Steering Wheel -->
+  <ellipse cx="260" cy="284" rx="42" ry="16" fill="none" stroke="#8b5a2b" stroke-width="10" />
+  <ellipse cx="260" cy="284" rx="42" ry="16" fill="none" stroke="#4a3228" stroke-width="3.5" />
+
+  <!-- Red Rounded Car Hood & Fenders -->
+  <path d="M98 342 Q96 292 146 286 Q256 276 366 286 Q416 292 414 342 Q416 392 368 400 Q256 410 144 400 Q96 392 98 342 Z" fill="url(#hood)" stroke="#4a3228" stroke-width="7" stroke-linejoin="round" />
+  <path d="M150 298 Q256 290 362 298" fill="none" stroke="#ff9f8c" stroke-width="7" stroke-linecap="round" opacity="0.65" />
+
+  <!-- Headlights -->
+  <ellipse cx="144" cy="346" rx="16" ry="24" fill="#fce494" stroke="#4a3228" stroke-width="5.5" />
+  <ellipse cx="368" cy="346" rx="16" ry="24" fill="#fce494" stroke="#4a3228" stroke-width="5.5" />
+  <ellipse cx="140" cy="338" rx="5" ry="9" fill="#ffffff" opacity="0.85" />
+  <ellipse cx="364" cy="338" rx="5" ry="9" fill="#ffffff" opacity="0.85" />
+
+  <!-- License Plate -->
+  <rect x="206" y="344" width="100" height="34" rx="9" fill="#fffdf7" stroke="#4a3228" stroke-width="5" />
+  <text x="256" y="367" text-anchor="middle" font-family="Arial Rounded MT Bold, Nunito, sans-serif" font-weight="800" font-size="20" fill="#4a3228">ZESEL</text>
+
+  <!-- Road Wildflowers -->
+  <g stroke="#4a3228" stroke-width="3">
+    <circle cx="88" cy="430" r="14" fill="#ff8f4d" />
+    <circle cx="88" cy="430" r="5" fill="#4a3228" />
+    <circle cx="426" cy="422" r="13" fill="#b48cf2" />
+    <circle cx="426" cy="422" r="5" fill="#ffe175" />
+    <circle cx="176" cy="456" r="10" fill="#ffffff" />
+    <circle cx="176" cy="456" r="4.5" fill="#ffe175" />
+  </g>
+</svg>
