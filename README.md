@@ -6,7 +6,7 @@ Eine statische, für Smartphones und Tablets optimierte Web-App im warmen Kinder
 
 ## Enthaltene Spiele
 
-1. **Zesels Autofahrt** (`#/zesel`): 3-Spuren-Lernrunner mit Zesel im roten Cabrio -- *Rechenaufgaben* (`Bis 10`, `Bis 20`, `Bis 100 & ×`), *Wörter & Bilder* (51 deutsche Wörter mit Emojis), fünf Geschwindigkeitsstufen (*Sehr langsam* bis *Steigend*) und „Zesel freut sich immer“.
+1. **Zesels Autofahrt** (`#/zesel`): 3-Spuren-Lernrunner mit Zesel im roten Cabrio -- *Rechenaufgaben* (`Bis 10`, `Bis 20`, `Bis 100 & ×`), *Wörter & Bilder* (über 230 deutsche Wörter mit einzigartigen Emojis und vollständiger Zyklus-Verwaltung ohne unnötige Wiederholungen), fünf Geschwindigkeitsstufen (*Sehr langsam* bis *Steigend*) und „Zesel freut sich immer“.
 2. **Esel sagt!** (`#/eselsagt`): Verspielte *Simon Says*-Variante mit Plüsch-Esel (rosa Schleife & Blümchenhemd) in zwei Modi (*Mitmachen* mit Trick-Runden und *Merk-Kette*).
 3. **Uhrzeit-Eule** (`#/uhrzeit`): Analoge Uhr ablesen und per Touch/Tasten selbst einstellen (*Volle Std.*, *Halbe Std.*, *Viertel*, *5 Minuten*).
 4. **Buchstaben-Wiese** (`#/buchstaben`): *Anfangsbuchstaben* finden (`_anane` -> `B`) sowie *Groß- & Kleinbuchstaben* zuordnen.

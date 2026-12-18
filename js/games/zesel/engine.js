@@ -2,6 +2,7 @@ import { SoundFX } from '../../audio.js';
 import {
   MATH_LEVELS,
   WORD_TIERS,
+  getWordPool,
   generateMathQuestion,
   generateWordQuestion,
   getWaveDurationSeconds,
@@ -18,13 +19,36 @@ import {
 } from './renderer.js';
 
 const ALWAYS_HAPPY_KEY = 'lernwelt_zesel_always_happy_v1';
+const SEEN_WORDS_KEY = 'lernwelt_zesel_seen_words_v1';
 const HAPPY_PHRASES = ['Juhu!', 'Super!', 'Klasse!', 'Prima!', 'Toll!'];
 const SAD_PHRASES = ['Ups!', 'Oh nein!', 'Fast!', 'Nächstes Mal!'];
+
+function loadSeenWords() {
+  try {
+    const raw = localStorage.getItem(SEEN_WORDS_KEY);
+    if (!raw) return { easy: [], all: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      easy: Array.isArray(parsed.easy) ? parsed.easy : [],
+      all: Array.isArray(parsed.all) ? parsed.all : []
+    };
+  } catch {
+    return { easy: [], all: [] };
+  }
+}
+
+function saveSeenWords(seenByTier) {
+  try {
+    localStorage.setItem(SEEN_WORDS_KEY, JSON.stringify(seenByTier));
+  } catch {
+    // Ignore storage errors in private mode
+  }
+}
 
 export function mountZeselGame(container, { initialMode = 'math', onBack, onStarsUpdated }) {
   let mode = initialMode === 'words' ? 'words' : 'math';
   let mathLevel = 'easy';
-  let wordTier = 'easy';
+  let wordTier = 'all';
   let speed = 'normal';
   let progressiveStep = 0;
   let currentDurationSec = getWaveDurationSeconds(speed, 0);
@@ -65,7 +89,8 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
   let currentWave = null;
   let nextWaveDelay = 0.6;
   let bonusItem = null;
-  let recentWords = [];
+  const seenByTier = loadSeenWords();
+  let recentOptionEmojis = [];
   let lastCorrectLane = null;
   let sameLaneStreak = 0;
 
@@ -135,8 +160,8 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
             <div class="setting-group" id="zeselWordDiffGroup" hidden>
               <span class="setting-label">Wörter-Auswahl</span>
               <div class="segmented">
-                <button type="button" class="seg-btn" data-word-tier="easy">${WORD_TIERS.easy.label}</button>
-                <button type="button" class="seg-btn" data-word-tier="all">${WORD_TIERS.all.label}</button>
+                <button type="button" class="seg-btn" data-word-tier="easy">${WORD_TIERS.easy.label} (${getWordPool('easy').length})</button>
+                <button type="button" class="seg-btn" data-word-tier="all">${WORD_TIERS.all.label} (${getWordPool('all').length})</button>
               </div>
             </div>
 
@@ -309,14 +334,20 @@ export function mountZeselGame(container, { initialMode = 'math', onBack, onStar
 
   function spawnNextWave() {
     const avoidLane = sameLaneStreak >= 2 ? lastCorrectLane : null;
+    const seenList = seenByTier[wordTier] || [];
     const question =
       mode === 'words'
-        ? generateWordQuestion(wordTier, recentWords, avoidLane)
+        ? generateWordQuestion(wordTier, seenList, avoidLane, recentOptionEmojis)
         : generateMathQuestion(mathLevel, avoidLane);
 
     if (question.word) {
-      recentWords.push(question.word);
-      if (recentWords.length > 10) recentWords.shift();
+      if (question.cycleReset) {
+        const cooldown = Math.min(20, Math.floor(getWordPool(wordTier).length / 2));
+        seenByTier[wordTier] = seenList.slice(-cooldown);
+      }
+      seenByTier[wordTier].push(question.word);
+      saveSeenWords(seenByTier);
+      recentOptionEmojis = [...recentOptionEmojis, ...question.options].slice(-6);
     }
 
     if (question.correctIndex === lastCorrectLane) {
