@@ -144,6 +144,45 @@ class SoundFXManager {
     this.playTone(1318.51, { startOffset: 0.08, duration: 0.22, type: 'triangle', gain: 0.11 });
   }
 
+  playXyloNote(freq, duration = 0.42) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const amp = ctx.createGain();
+
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, now);
+
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    const overtoneGain = ctx.createGain();
+    overtoneGain.gain.setValueAtTime(0.18, now);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.01, now + Math.min(0.14, duration * 0.4));
+
+    amp.gain.setValueAtTime(0.0001, now);
+    amp.gain.exponentialRampToValueAtTime(0.22, now + 0.008);
+    amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc1.connect(amp);
+    osc2.connect(overtoneGain);
+    overtoneGain.connect(amp);
+    amp.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.02);
+    osc2.stop(now + duration + 0.02);
+  }
+
+  playCoin() {
+    this.playTone(1180, { startOffset: 0, duration: 0.08, type: 'sine', gain: 0.11, endFreq: 1320 });
+    this.playTone(1760, { startOffset: 0.06, duration: 0.18, type: 'sine', gain: 0.1 });
+  }
+
   speakGerman(text) {
     if (this.muted || typeof window === 'undefined' || !('speechSynthesis' in window) || !text) {
       return;

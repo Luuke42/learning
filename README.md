@@ -1,24 +1,19 @@
 # Lernwelt -- Spielerische Lernspiele für Kinder
 
-Eine statische, mobilfreundliche Web-App im warmen Kinderbuch-Stil mit mehreren Lern-Mini-Apps auf der Startseite.
+Eine statische, für Smartphones und Tablets optimierte Web-App im warmen Kinderbuch-Stil mit 8 spielbaren Lern-Apps auf der Startseite.
 
 **Live auf GitHub Pages:** https://luuke42.github.io/learning/
 
 ## Enthaltene Spiele
 
-### Zesels Autofahrt
-Ein liebevoll gezeichneter Endlos-Runner auf drei Spuren, in dem ein fröhlicher Zesel mit Zebra-Ohren und rotem Cabrio über eine blühende Wiesenstraße fährt:
-- **Steuerung:** Auf dem Handy nach links/rechts wischen (oder auf eine Spur tippen), am PC mit Pfeiltasten / `A` / `D` / `1-3`.
-- **Modus 1 -- Rechenaufgaben:** Oben steht die Aufgabe (z. B. `4 + 3 = ?`), unten kommen drei Spuren mit Antworten entgegen (`Bis 10`, `Bis 20`, `Bis 100 & ×`).
-- **Modus 2 -- Wörter & Bilder:** Oben steht ein deutsches Wort (z. B. `Banane`, `Auto`, `Eisenbahn`) -- optional mit deutscher Sprachausgabe --, unten liegen die passenden Emoji-Bilder auf den drei Spuren.
-- **Fahrtempo:** Wählbar zwischen *Sehr langsam*, *Langsam*, *Mittel*, *Schnell* und *Steigend* (wird mit jeder richtig gelösten Aufgabe schrittweise schneller).
-- **Feedback:** Auf der richtigen Spur jubelt der Zesel mit Sternen und Konfetti; auf der falschen Spur schaut er traurig (oder jubelt dank Option *Zesel freut sich immer* einfach trotzdem fröhlich weiter).
-
-### Uhrzeit-Eule
-Ein Kinderbuch-Lernspiel rund um die analoge Uhr mit der weisen Eule auf dem Eichenast:
-- **Modus 1 -- Uhr ablesen:** Die Uhr zeigt eine Uhrzeit, aus drei deutschen Antworten (z. B. *halb 4* / *3:30*) wird die passende gewählt.
-- **Modus 2 -- Uhr stellen:** Zeiger direkt per Finger/Maus auf dem Zifferblatt drehen oder über die Stunden-/Minuten-Tasten einstellen.
-- **Stufen:** *Volle Std.*, *Halbe Std.*, *Viertel* und *5 Minuten* inklusive optionaler deutscher Sprachausgabe und „Eule freut sich immer“-Option.
+1. **Zesels Autofahrt** (`#/zesel`): 3-Spuren-Lernrunner mit Zesel im roten Cabrio -- *Rechenaufgaben* (`Bis 10`, `Bis 20`, `Bis 100 & ×`), *Wörter & Bilder* (51 deutsche Wörter mit Emojis), fünf Geschwindigkeitsstufen (*Sehr langsam* bis *Steigend*) und „Zesel freut sich immer“.
+2. **Esel sagt!** (`#/eselsagt`): Verspielte *Simon Says*-Variante mit Plüsch-Esel (rosa Schleife & Blümchenhemd) in zwei Modi (*Mitmachen* mit Trick-Runden und *Merk-Kette*).
+3. **Uhrzeit-Eule** (`#/uhrzeit`): Analoge Uhr ablesen und per Touch/Tasten selbst einstellen (*Volle Std.*, *Halbe Std.*, *Viertel*, *5 Minuten*).
+4. **Buchstaben-Wiese** (`#/buchstaben`): *Anfangsbuchstaben* finden (`_anane` -> `B`) sowie *Groß- & Kleinbuchstaben* zuordnen.
+5. **Einkaufs-Igel** (`#/igel`): Am Wald-Marktstand mit passenden *Euro*- und *Cent*-Münzen bezahlen.
+6. **Reim-Biene** (`#/biene`): Deutsche Reimwörter erkennen -- wahlweise lesend oder als *Hör-Reime* mit Sprachausgabe.
+7. **Klang-Fuchs** (`#/fuchs`): Bunte Xylophon-Töne über Web Audio nachspielen oder frei musizieren.
+8. **Wege-Schildkröte** (`#/schildkroete`): Schildkröte über eine Wiese um Hindernisse ans Ziel führen (*Direkt führen* oder *Weg planen*).
 
 ## Weitere Spiele hinzufügen
 

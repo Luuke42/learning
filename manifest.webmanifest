@@ -1,7 +1,7 @@
 {
   "name": "Zesels Lernwelt",
   "short_name": "Lernwelt",
-  "description": "Spielerische Kinderbuch-Lernspiele für Kinder: Zesels Autofahrt und Die Uhrzeit-Eule.",
+  "description": "Acht spielerische Kinderbuch-Lernspiele für Kinder: Zesels Autofahrt, Esel sagt!, Uhrzeit-Eule, Buchstaben-Wiese, Einkaufs-Igel, Reim-Biene, Klang-Fuchs und Wege-Schildkröte.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

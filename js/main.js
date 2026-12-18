@@ -4,6 +4,18 @@ import { drawZeselCar } from './games/zesel/renderer.js';
 import { mountZeselGame } from './games/zesel/engine.js';
 import { drawOwlPreview } from './games/uhrzeit/renderer.js';
 import { mountUhrzeitGame } from './games/uhrzeit/engine.js';
+import { drawPlushDonkeyPreview } from './games/eselsagt/renderer.js';
+import { mountEselSagtGame } from './games/eselsagt/engine.js';
+import { drawLetterPreview } from './games/buchstaben/renderer.js';
+import { mountBuchstabenGame } from './games/buchstaben/engine.js';
+import { drawHedgehogPreview } from './games/igel/renderer.js';
+import { mountIgelGame } from './games/igel/engine.js';
+import { drawBeePreview } from './games/biene/renderer.js';
+import { mountBieneGame } from './games/biene/engine.js';
+import { drawFoxPreview } from './games/fuchs/renderer.js';
+import { mountFuchsGame } from './games/fuchs/engine.js';
+import { drawTurtlePreview } from './games/schildkroete/renderer.js';
+import { mountSchildkroeteGame } from './games/schildkroete/engine.js';
 
 const PROGRESS_KEY = 'lernwelt_progress_v1';
 
@@ -15,17 +27,22 @@ const DEFAULT_PROGRESS = {
   zeselWordsSolved: 0,
   uhrzeitBestRun: 0,
   uhrzeitBestStreak: 0,
-  uhrzeitSolved: 0
+  uhrzeitSolved: 0,
+  games: {}
 };
 
 function loadProgress() {
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
-    if (!raw) return { ...DEFAULT_PROGRESS };
+    if (!raw) return { ...DEFAULT_PROGRESS, games: {} };
     const parsed = JSON.parse(raw);
-    return { ...DEFAULT_PROGRESS, ...parsed };
+    return {
+      ...DEFAULT_PROGRESS,
+      ...parsed,
+      games: { ...(parsed.games || {}) }
+    };
   } catch {
-    return { ...DEFAULT_PROGRESS };
+    return { ...DEFAULT_PROGRESS, games: {} };
   }
 }
 
@@ -35,6 +52,53 @@ function saveProgress(progress) {
   } catch {
     // Ignore storage errors in private browsing mode
   }
+}
+
+function getGameRecord(progress, appId) {
+  const g = progress.games && progress.games[appId];
+  if (appId === 'zesel') {
+    return {
+      bestRun: Math.max(progress.zeselBestRun || 0, g?.bestRun || 0),
+      bestStreak: Math.max(progress.zeselBestStreak || 0, g?.bestStreak || 0)
+    };
+  }
+  if (appId === 'uhrzeit') {
+    return {
+      bestRun: Math.max(progress.uhrzeitBestRun || 0, g?.bestRun || 0),
+      bestStreak: Math.max(progress.uhrzeitBestStreak || 0, g?.bestStreak || 0)
+    };
+  }
+  return {
+    bestRun: g?.bestRun || 0,
+    bestStreak: g?.bestStreak || 0
+  };
+}
+
+function updateGameProgress(appId, { deltaStars = 0, score = 0, mode, bestStreak = 0, solvedDelta = 0 }) {
+  const progress = loadProgress();
+  progress.totalStars += deltaStars;
+
+  const prev = progress.games[appId] || { bestRun: 0, bestStreak: 0, solved: 0 };
+  progress.games[appId] = {
+    bestRun: Math.max(prev.bestRun || 0, score),
+    bestStreak: Math.max(prev.bestStreak || 0, bestStreak),
+    solved: (prev.solved || 0) + solvedDelta
+  };
+
+  if (appId === 'zesel') {
+    if (score > progress.zeselBestRun) progress.zeselBestRun = score;
+    if (bestStreak > progress.zeselBestStreak) progress.zeselBestStreak = bestStreak;
+    if (solvedDelta > 0) {
+      if (mode === 'words') progress.zeselWordsSolved += solvedDelta;
+      else progress.zeselMathSolved += solvedDelta;
+    }
+  } else if (appId === 'uhrzeit') {
+    if (score > progress.uhrzeitBestRun) progress.uhrzeitBestRun = score;
+    if (bestStreak > progress.uhrzeitBestStreak) progress.uhrzeitBestStreak = bestStreak;
+    if (solvedDelta > 0) progress.uhrzeitSolved += solvedDelta;
+  }
+
+  saveProgress(progress);
 }
 
 const appRoot = document.getElementById('app');
@@ -70,14 +134,11 @@ function navigate(hash) {
 }
 
 function getAppStatsText(item, progress) {
-  if (item.id === 'uhrzeit') {
-    return progress.uhrzeitBestRun > 0
-      ? `⭐ Rekord: ${progress.uhrzeitBestRun} • Serie: ${progress.uhrzeitBestStreak}`
-      : 'Tippe zum Üben!';
+  const rec = getGameRecord(progress, item.id);
+  if (rec.bestRun > 0) {
+    return `⭐ Rekord: ${rec.bestRun} • Serie: ${rec.bestStreak}`;
   }
-  return progress.zeselBestRun > 0
-    ? `⭐ Rekord: ${progress.zeselBestRun} • Serie: ${progress.zeselBestStreak}`
-    : 'Tippe zum Losfahren!';
+  return item.id === 'zesel' ? 'Tippe zum Losfahren!' : 'Tippe zum Spielen!';
 }
 
 function renderHome() {
@@ -87,8 +148,9 @@ function renderHome() {
   const cardsHtml = APPS.map((item) => {
     if (item.playable) {
       const statsText = getAppStatsText(item, progress);
-      const previewClass =
-        item.previewKind === 'owl' ? 'app-card__preview app-card__preview--owl' : 'app-card__preview';
+      const previewClass = item.previewKind
+        ? `app-card__preview app-card__preview--${item.previewKind}`
+        : 'app-card__preview';
       const modeButtons = (item.modes || [])
         .map(
           (m) =>
@@ -146,12 +208,11 @@ function renderHome() {
       </section>
 
       <footer class="home-footer">
-        Tippe auf eine App, um loszuspielen. Neue Lernspiele folgen bald!
+        Tippe auf eine App, um loszuspielen. Viel Spaß beim Entdecken!
       </footer>
     </main>
   `;
 
-  // Wire playable app cards & mode chips
   appRoot.querySelectorAll('[data-app-route]').forEach((card) => {
     const route = card.getAttribute('data-app-route');
     card.addEventListener('click', (ev) => {
@@ -175,12 +236,11 @@ function renderHome() {
     });
   });
 
-  // Wire upcoming placeholder tiles
   appRoot.querySelectorAll('[data-coming-soon]').forEach((card) => {
     const triggerToast = () => {
       SoundFX.unlock();
       SoundFX.playClick();
-      showToast('Dieses Spiel kommt bald! Probier solange Zesels Autofahrt oder die Uhrzeit-Eule!');
+      showToast('Dieses Spiel kommt bald!');
     };
     card.addEventListener('click', triggerToast);
     card.addEventListener('keydown', (ev) => {
@@ -191,32 +251,50 @@ function renderHome() {
     });
   });
 
-  // Animate playable app card previews in one shared animation loop
-  const zeselCanvas = appRoot.querySelector('[data-preview="zesel"]');
-  const owlCanvas = appRoot.querySelector('[data-preview="uhrzeit"]');
-  let previewRaf = 0;
+  const previewDrawers = {
+    zesel: (ctx, w, h, t, blink) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#efd8a8';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.3, h * 0.56);
+      ctx.lineTo(w * 0.7, h * 0.56);
+      ctx.lineTo(w * 0.9, h);
+      ctx.lineTo(w * 0.1, h);
+      ctx.closePath();
+      ctx.fill();
 
-  if (zeselCanvas || owlCanvas) {
-    const zCtx = zeselCanvas ? zeselCanvas.getContext('2d') : null;
-    const oCtx = owlCanvas ? owlCanvas.getContext('2d') : null;
+      drawZeselCar(ctx, w * 0.5, h * 0.65, Math.min(w / 195, h / 155), {
+        time: t,
+        mood: Math.sin(t * 0.8) > 0.5 ? 'happy' : 'normal',
+        tilt: Math.sin(t * 2.1) * 0.18,
+        bounceY: Math.sin(t * 6.5) * 1.8,
+        blink,
+        wheelPhase: t * 10
+      });
+    },
+    eselsagt: (ctx, w, h, t, blink) => drawPlushDonkeyPreview(ctx, w, h, t, blink),
+    uhrzeit: (ctx, w, h, t, blink) => drawOwlPreview(ctx, w, h, t, blink),
+    buchstaben: (ctx, w, h, t, blink) => drawLetterPreview(ctx, w, h, t, blink),
+    igel: (ctx, w, h, t, blink) => drawHedgehogPreview(ctx, w, h, t, blink),
+    biene: (ctx, w, h, t, blink) => drawBeePreview(ctx, w, h, t, blink),
+    fuchs: (ctx, w, h, t, blink) => drawFoxPreview(ctx, w, h, t, blink),
+    schildkroete: (ctx, w, h, t, blink) => drawTurtlePreview(ctx, w, h, t, blink)
+  };
+
+  const previewItems = Array.from(appRoot.querySelectorAll('[data-preview]'))
+    .map((el) => ({
+      el,
+      ctx: el.getContext('2d'),
+      draw: previewDrawers[el.dataset.preview]
+    }))
+    .filter((entry) => entry.ctx && entry.draw);
+
+  let previewRaf = 0;
+  if (previewItems.length > 0) {
     const startMs = performance.now();
     let blinkCountdown = 2.0;
     let blinkDur = 0;
     let lastMs = startMs;
-
-    const sizeCanvas = (canvasEl, ctx) => {
-      const rect = canvasEl.getBoundingClientRect();
-      if (rect.width <= 10 || rect.height <= 10) return null;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const targetW = Math.round(rect.width * dpr);
-      const targetH = Math.round(rect.height * dpr);
-      if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
-        canvasEl.width = targetW;
-        canvasEl.height = targetH;
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return { w: rect.width, h: rect.height };
-    };
 
     const renderPreviews = (now) => {
       const dt = Math.min((now - lastMs) / 1000, 0.05);
@@ -228,41 +306,21 @@ function renderHome() {
         blinkDur = 0.14;
         blinkCountdown = 2.2 + Math.random() * 2.5;
       }
-      if (blinkDur > 0) {
-        blinkDur = Math.max(0, blinkDur - dt);
-      }
+      if (blinkDur > 0) blinkDur = Math.max(0, blinkDur - dt);
+      const blink = blinkDur > 0 ? 1 : 0;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      if (zeselCanvas && zCtx) {
-        const dim = sizeCanvas(zeselCanvas, zCtx);
-        if (dim) {
-          const { w, h } = dim;
-          zCtx.clearRect(0, 0, w, h);
-          zCtx.fillStyle = '#efd8a8';
-          zCtx.beginPath();
-          zCtx.moveTo(w * 0.3, h * 0.56);
-          zCtx.lineTo(w * 0.7, h * 0.56);
-          zCtx.lineTo(w * 0.9, h);
-          zCtx.lineTo(w * 0.1, h);
-          zCtx.closePath();
-          zCtx.fill();
-
-          const carScale = Math.min(w / 195, h / 155);
-          drawZeselCar(zCtx, w * 0.5, h * 0.65, carScale, {
-            time: t,
-            mood: Math.sin(t * 0.8) > 0.5 ? 'happy' : 'normal',
-            tilt: Math.sin(t * 2.1) * 0.18,
-            bounceY: Math.sin(t * 6.5) * 1.8,
-            blink: blinkDur > 0 ? 1 : 0,
-            wheelPhase: t * 10
-          });
+      for (const item of previewItems) {
+        const rect = item.el.getBoundingClientRect();
+        if (rect.width <= 10 || rect.height <= 10) continue;
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (item.el.width !== targetW || item.el.height !== targetH) {
+          item.el.width = targetW;
+          item.el.height = targetH;
         }
-      }
-
-      if (owlCanvas && oCtx) {
-        const dim = sizeCanvas(owlCanvas, oCtx);
-        if (dim) {
-          drawOwlPreview(oCtx, dim.w, dim.h, t, blinkDur > 0 ? 1 : 0);
-        }
+        item.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        item.draw(item.ctx, rect.width, rect.height, t, blink);
       }
 
       previewRaf = requestAnimationFrame(renderPreviews);
@@ -276,6 +334,57 @@ function renderHome() {
   };
 }
 
+const ROUTES = {
+  '/zesel': (params) =>
+    mountZeselGame(appRoot, {
+      initialMode: params.get('mode') === 'words' ? 'words' : 'math',
+      onBack: () => navigate('#/'),
+      onStarsUpdated: (payload) => updateGameProgress('zesel', payload)
+    }),
+  '/eselsagt': (params) =>
+    mountEselSagtGame(appRoot, {
+      initialMode: params.get('mode') === 'sequence' ? 'sequence' : 'play',
+      onBack: () => navigate('#/'),
+      onStarsUpdated: (payload) => updateGameProgress('eselsagt', payload)
+    }),
+  '/uhrzeit': (params) =>
+    mountUhrzeitGame(appRoot, {
+      initialMode: params.get('mode') === 'set' ? 'set' : 'read',
+      onBack: () => navigate('#/'),
+      onStarsUpdated: (payload) => updateGameProgress('uhrzeit', payload)
+    }),
+  '/buchstaben': (params) =>
+    mountBuchstabenGame(appRoot, {
+      initialMode: params.get('mode') === 'case' ? 'case' : 'initial',
+      onBack: () => navigate('#/'),
+      onStarsUpdated: (payload) => updateGameProgress('buchstaben', payload)
+    }),
+  '/igel': (params) =>
+    mountIgelGame(appRoot, {
+      initialMode: params.get('mode') === 'cent' ? 'cent' : 'euro',
+      onBack: () => navigate('#/'),
+      onStarsUpdated: (payload) => updateGameProgress('igel', payload)
+    }),
+  '/biene': (params) =>
+    mountBieneGame(appRoot, {
+      initialMode: params.get('mode') === 'listen' ? 'listen' : 'rhyme',
+      onBack: () => navigate('#/'),
+      onStarsUpdated: (payload) => updateGameProgress('biene', payload)
+    }),
+  '/fuchs': (params) =>
+    mountFuchsGame(appRoot, {
+      initialMode: params.get('mode') === 'free' ? 'free' : 'memory',
+      onBack: () => navigate('#/'),
+      onStarsUpdated: (payload) => updateGameProgress('fuchs', payload)
+    }),
+  '/schildkroete': (params) =>
+    mountSchildkroeteGame(appRoot, {
+      initialMode: params.get('mode') === 'plan' ? 'plan' : 'step',
+      onBack: () => navigate('#/'),
+      onStarsUpdated: (payload) => updateGameProgress('schildkroete', payload)
+    })
+};
+
 function renderRoute() {
   if (activeCleanup) {
     activeCleanup();
@@ -283,44 +392,10 @@ function renderRoute() {
   }
 
   const { path, params } = parseRoute();
-  if (path === '/zesel') {
+  const mountFn = ROUTES[path];
+  if (mountFn) {
     document.body.classList.add('is-game-active');
-    const initialMode = params.get('mode') === 'words' ? 'words' : 'math';
-    activeCleanup = mountZeselGame(appRoot, {
-      initialMode,
-      onBack: () => navigate('#/'),
-      onStarsUpdated: ({ deltaStars = 0, score = 0, mode, bestStreak = 0, solvedDelta = 0 }) => {
-        const progress = loadProgress();
-        progress.totalStars += deltaStars;
-        if (score > progress.zeselBestRun) progress.zeselBestRun = score;
-        if (bestStreak > progress.zeselBestStreak) progress.zeselBestStreak = bestStreak;
-        if (solvedDelta > 0) {
-          if (mode === 'words') progress.zeselWordsSolved += solvedDelta;
-          else progress.zeselMathSolved += solvedDelta;
-        }
-        saveProgress(progress);
-      }
-    });
-    return;
-  }
-
-  if (path === '/uhrzeit') {
-    document.body.classList.add('is-game-active');
-    const initialMode = params.get('mode') === 'set' ? 'set' : 'read';
-    activeCleanup = mountUhrzeitGame(appRoot, {
-      initialMode,
-      onBack: () => navigate('#/'),
-      onStarsUpdated: ({ deltaStars = 0, score = 0, bestStreak = 0, solvedDelta = 0 }) => {
-        const progress = loadProgress();
-        progress.totalStars += deltaStars;
-        if (score > progress.uhrzeitBestRun) progress.uhrzeitBestRun = score;
-        if (bestStreak > progress.uhrzeitBestStreak) progress.uhrzeitBestStreak = bestStreak;
-        if (solvedDelta > 0) {
-          progress.uhrzeitSolved += solvedDelta;
-        }
-        saveProgress(progress);
-      }
-    });
+    activeCleanup = mountFn(params);
     return;
   }
 

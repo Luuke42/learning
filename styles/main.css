@@ -308,6 +308,22 @@ canvas {
   background: linear-gradient(180deg, #9dd7f0 0%, #dcf1fb 64%, #95ce72 65%, #7dba5a 100%);
 }
 
+.app-card__preview--donkey {
+  background: linear-gradient(180deg, #fdeaf0 0%, #fff7ea 68%, #d9f0c8 100%);
+}
+
+.app-card__preview--meadow {
+  background: linear-gradient(180deg, #a7def4 0%, #e0f6fc 60%, #9cd176 61%, #82bf5c 100%);
+}
+
+.app-card__preview--shop {
+  background: linear-gradient(180deg, #fde6d8 0%, #fff6e6 64%, #a6d67f 65%, #86bf5e 100%);
+}
+
+.app-card__preview--fox {
+  background: linear-gradient(180deg, #fff1d6 0%, #fce8f3 66%, #b6df8f 67%, #90c669 100%);
+}
+
 .app-card__preview--soon {
   background: linear-gradient(180deg, #f3e9fb 0%, #fde9ef 100%);
   font-size: clamp(2.4rem, 8vw, 3.2rem);
@@ -630,7 +646,8 @@ canvas {
 }
 
 #zeselCanvas,
-#owlCanvas {
+#owlCanvas,
+.game-canvas {
   display: block;
   width: 100%;
   height: 100%;
@@ -880,7 +897,24 @@ canvas {
   background: #b4e1f5;
 }
 
-.owl-body {
+.game-screen--donkey {
+  background: #fdeaf0;
+}
+
+.game-screen--meadow {
+  background: #c8ecfa;
+}
+
+.game-screen--shop {
+  background: #f9e6da;
+}
+
+.game-screen--fox {
+  background: #fff2d8;
+}
+
+.owl-body,
+.split-body {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -1024,6 +1058,326 @@ canvas {
 }
 
 /* =========================================================
+   Shared Controls for New Games (Letters, Coins, Simon, Xylo, Turtle)
+   ========================================================= */
+.choice-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.choice-tile-btn {
+  min-height: 54px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper-card);
+  box-shadow: 0 3px 0 var(--shadow-ink);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.choice-tile-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-ink);
+}
+
+.choice-tile-btn.is-correct {
+  background: #e5f8e8;
+  border-color: #3ea152;
+}
+
+.choice-tile-btn.is-wrong {
+  background: #fde8e6;
+  border-color: #de5b4f;
+}
+
+.choice-tile-btn.is-gentle {
+  background: #fff8dc;
+  border-color: #e6b422;
+}
+
+.choice-speak-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 36px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: #e5f5ff;
+  font-size: 1.05rem;
+}
+
+/* Esel sagt (Simon Says) */
+.simon-timer-track {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: rgba(255, 253, 247, 0.9);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.simon-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff8f70, #ffd95a);
+}
+
+.simon-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.simon-action-btn {
+  min-height: 50px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink);
+  background: var(--btn-tint, #fffdf7);
+  box-shadow: 0 3px 0 var(--shadow-ink);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.simon-action-btn[hidden] {
+  display: none;
+}
+
+.simon-action-btn__emoji {
+  font-size: 1.25rem;
+}
+
+.simon-action-btn:active:not(:disabled),
+.simon-stop-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-ink);
+}
+
+.simon-action-btn.is-lit {
+  filter: brightness(1.08);
+  transform: scale(1.04);
+  box-shadow: 0 0 0 4px rgba(255, 217, 90, 0.85);
+}
+
+.simon-stop-btn {
+  min-height: 50px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink);
+  background: #ffe0db;
+  box-shadow: 0 3px 0 var(--shadow-ink);
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.simon-stop-btn[hidden] {
+  display: none;
+}
+
+.simon-action-btn.is-correct,
+.simon-stop-btn.is-correct {
+  background: #d7f7dc;
+  border-color: #3ea152;
+}
+
+.simon-action-btn.is-wrong,
+.simon-stop-btn.is-wrong {
+  background: #fddcd8;
+  border-color: #de5b4f;
+}
+
+.simon-action-btn.is-gentle,
+.simon-stop-btn.is-gentle {
+  background: #fff4c2;
+  border-color: #e6b422;
+}
+
+.simon-seq-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.simon-seq-bar[hidden] {
+  display: none;
+}
+
+.simon-seq-status {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Einkaufs-Igel Coins */
+.coin-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.coin-btn {
+  flex: 1 1 60px;
+  min-height: 50px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 var(--shadow-ink);
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  background: #f6d569;
+}
+
+.coin-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-ink);
+}
+
+.coin-btn--bicolor {
+  background: radial-gradient(circle, #eef1f5 52%, #f4cd59 56%);
+}
+
+.coin-btn--bicolor2 {
+  background: radial-gradient(circle, #f4cd59 52%, #dfe4ea 56%);
+}
+
+.coin-btn--bill {
+  border-radius: 14px;
+  background: #c5eac7;
+}
+
+/* Klang-Fuchs Xylophone */
+.xylo-rack {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.xylo-bar {
+  flex: 1 1 0;
+  min-height: 76px;
+  padding: 8px 4px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink);
+  background: var(--bar-color, #ffd95a);
+  box-shadow: 0 4px 0 var(--shadow-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-weight: 700;
+  transition: transform 0.08s ease, filter 0.1s ease;
+}
+
+.xylo-bar[hidden] {
+  display: none;
+}
+
+.xylo-bar__note {
+  font-size: 1.12rem;
+  color: var(--ink);
+}
+
+.xylo-bar__num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid var(--ink);
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xylo-bar:active:not(:disabled),
+.xylo-bar.is-lit {
+  transform: translateY(3px) scale(1.04);
+  box-shadow: 0 1px 0 var(--shadow-ink), 0 0 0 4px rgba(255, 255, 255, 0.75);
+  filter: brightness(1.08);
+}
+
+/* Wege-Schildkröte D-Pad & Queue */
+.plan-queue {
+  min-height: 40px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  background: #fffdf7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.plan-queue[hidden] {
+  display: none;
+}
+
+.plan-queue__empty {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.plan-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: #e7f6d5;
+  border: 1.5px solid var(--ink);
+  font-size: 0.95rem;
+}
+
+.dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dpad-btn {
+  min-height: 48px;
+  padding: 6px 6px;
+  border-radius: 15px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper-card);
+  box-shadow: 0 3px 0 var(--shadow-ink);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dpad-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-ink);
+}
+
+/* =========================================================
    Responsive Mobile & Tablet Stage Overrides
    ========================================================= */
 @media (min-width: 720px) and (orientation: portrait) {
@@ -1055,20 +1409,27 @@ canvas {
 }
 
 @media (min-width: 720px) and (orientation: landscape) {
-  .game-screen--owl {
+  .game-screen--owl,
+  .game-screen--donkey,
+  .game-screen--meadow,
+  .game-screen--shop,
+  .game-screen--fox {
     max-width: 980px;
   }
 
-  .owl-body {
+  .owl-body,
+  .split-body {
     flex-direction: row;
     align-items: stretch;
   }
 
-  .owl-body .canvas-wrap {
+  .owl-body .canvas-wrap,
+  .split-body .canvas-wrap {
     flex: 1 1 58%;
   }
 
-  .owl-body .clock-footer {
+  .owl-body .clock-footer,
+  .split-body .clock-footer {
     flex: 0 0 clamp(260px, 38%, 360px);
     border-top: none;
     border-left: 2.5px solid rgba(74, 50, 40, 0.18);
@@ -1087,22 +1448,29 @@ canvas {
   }
 
   .game-screen,
-  .game-screen--owl {
+  .game-screen--owl,
+  .game-screen--donkey,
+  .game-screen--meadow,
+  .game-screen--shop,
+  .game-screen--fox {
     max-width: 100%;
     border: none;
     border-radius: 0;
   }
 
-  .owl-body {
+  .owl-body,
+  .split-body {
     flex-direction: row;
     align-items: stretch;
   }
 
-  .owl-body .canvas-wrap {
+  .owl-body .canvas-wrap,
+  .split-body .canvas-wrap {
     flex: 1 1 58%;
   }
 
-  .owl-body .clock-footer {
+  .owl-body .clock-footer,
+  .split-body .clock-footer {
     flex: 0 0 clamp(240px, 40%, 340px);
     border-top: none;
     border-left: 2.5px solid rgba(74, 50, 40, 0.18);
@@ -1185,6 +1553,25 @@ canvas {
 
   .clock-check-btn {
     min-height: 46px;
+  }
+
+  .simon-action-btn,
+  .simon-stop-btn {
+    min-height: 44px;
+    font-size: 0.84rem;
+  }
+
+  .xylo-bar {
+    min-height: 62px;
+  }
+
+  .dpad-btn {
+    min-height: 42px;
+    font-size: 0.82rem;
+  }
+
+  .coin-btn {
+    min-height: 44px;
   }
 }
 
